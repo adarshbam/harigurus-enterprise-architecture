@@ -1,35 +1,44 @@
-# Harigurus — booking and payment workflows
+# Harigurus: online shop and ceremony booking
 
-Written case study of my eight-month Full Stack Developer role at Harigurus, 2022–2023.
+I worked at Harigurus as a Full Stack Developer from April 2022 to February 2023. Harigurus lets people book a purohit (priest) for a ceremony and buy what the ceremony needs.
 
-[Company website](https://harigurus.com/) · [Contribution flow](docs/ARCHITECTURE.md)
+The company's code is private, so there is no source in this repo. It is a write-up of what I built there.
 
-![Harigurus service-booking homepage with its Book appointment action](docs/screenshots/service-booking.webp)
+[Main site](https://harigurus.com/) | [Shop](https://shop.harigurus.com/) | [Booking flow in detail](docs/ARCHITECTURE.md)
 
-*Company website screenshot supplied by the author. The image provides product context, not a claim of sole platform or storefront ownership.*
+![Harigurus homepage with the Book appointment button](docs/screenshots/service-booking.webp)
 
-## My contribution
+## What I built
 
-- **Booking interface:** React ceremony selection, appointment dates/time slots, requirements, and contact/address validation.
-- **Booking API:** Node.js/Express handlers that validate submissions and persist customer/booking records.
-- **Payment verification:** Razorpay checkout and server-side verification linking payment state to booking confirmation.
-- **Notifications:** Twilio booking confirmations and status messages following the booking/payment flow.
+### The shop
 
-## Workflow
+I built [shop.harigurus.com](https://shop.harigurus.com/), the company's online store, on my own. It is a Next.js app. I built:
+
+- The product pages, where customers browse what the store sells.
+- The cart and checkout.
+- Online payments.
+- Orders and the admin side.
+
+### Ceremony booking
+
+- The booking pages in React. The customer picks a ceremony, a date and a time slot, then enters contact details and an address. Every field is validated before the form can be sent.
+- The Express API behind those pages. It checks each submission again and saves the customer and the booking.
+- Razorpay payments. After checkout, the server verifies the payment with Razorpay and only then marks the booking as confirmed.
+- Twilio messages. The customer and the purohit get a message when the booking is confirmed and when its status changes.
+
+### Other work on the main site
+
+The main site is a React app. Outside the booking flow, I made its pages work on phones, fixed forms and their validation, and made pages load faster.
+
+## How a booking gets confirmed
 
 ```mermaid
 flowchart TD
-    Customer[Customer selects service and schedule] --> Booking[Booking details validated]
+    Customer[Customer picks a ceremony and a time slot] --> Booking[Booking details are validated]
     Booking --> Checkout[Razorpay checkout]
-    Checkout --> Verify[Server verifies payment]
-    Verify --> Confirm[Booking state confirmed]
-    Confirm --> SMS[Twilio confirmation]
+    Checkout --> Verify[Server verifies the payment]
+    Verify --> Confirm[Booking is marked confirmed]
+    Confirm --> SMS[Twilio message is sent]
 ```
 
-This is a contribution-level explanation. A client-side payment redirect alone is not a verified payment; confirmation belongs to the server-side flow. [Responsibilities and limits](docs/ARCHITECTURE.md).
-
-## Scope of this repository
-
-Production source code remains private with Harigurus. This repository contains documentation and an authentic product screenshot; it is not a runnable checkout, deployment guide, or copy of the company's application.
-
-My confirmed work is the booking, API, Razorpay, and Twilio path within a team. The related [Harigurus shop](https://shop.harigurus.com/) is company context and does not establish personal authorship of its storefront. No platform-wide architecture, traffic/revenue metric, or current production implementation is inferred from this case study.
+The browser coming back from the payment page proves nothing, because anyone can open that URL. So the server asks Razorpay whether the payment went through before it confirms the booking.

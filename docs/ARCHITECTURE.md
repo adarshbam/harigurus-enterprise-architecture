@@ -1,36 +1,34 @@
-# Contribution flow
+# Booking flow
 
-[Case study](../README.md) · [Company website](https://harigurus.com/)
+[Back to the write-up](../README.md) | [Harigurus](https://harigurus.com/)
 
-This describes my confirmed booking/payment/notification responsibilities during an eight-month 2022–2023 role. It is not an independently inspected diagram of the entire company's infrastructure.
+This page walks through the ceremony booking flow I built at Harigurus. The company's code is private, so the steps are described in words and diagrams.
 
-## Responsibility map
+## What each part does
 
-| Layer | My work | Boundary |
-| --- | --- | --- |
-| React interface | Ceremony/service selection, date/time inputs, customer details, validation, responsive layouts | Part of a team-built customer platform |
-| Node.js/Express | Booking request handlers, validation, customer/booking persistence | Private company code is not reproduced here |
-| Razorpay | Checkout integration and server-side payment verification/status updates | Client completion alone does not authorize confirmation |
-| Twilio | Booking confirmations and status notifications | Follows the verified application workflow |
+| Part | What I built |
+| --- | --- |
+| React pages | Ceremony picker, date and time slot inputs, customer details form, validation, mobile layout |
+| Express API | Booking request handlers, validation, saving the customer and the booking |
+| Razorpay | Checkout, then payment verification on the server and the booking status update |
+| Twilio | Messages to the customer and the purohit when a booking is confirmed or its status changes |
 
-## State transition
+## Order of events
 
 ```mermaid
 sequenceDiagram
     participant Customer
-    participant App as Booking application
+    participant App as Booking app
     participant Payment as Razorpay
     participant SMS as Twilio
-    Customer->>App: Service, schedule, and customer details
-    App->>Payment: Checkout flow
-    Payment-->>App: Payment result for server verification
-    App->>App: Verify and update booking state
-    App->>SMS: Send booking confirmation
+    Customer->>App: Ceremony, time slot and contact details
+    App->>Payment: Open checkout
+    Payment-->>App: Payment result
+    App->>App: Verify the payment, update the booking
+    App->>SMS: Send the confirmation
     SMS-->>Customer: Confirmation message
 ```
 
-Arrows summarize responsibilities, not exact private endpoints, callback payloads, retry policy, or an audited deployment topology. No proprietary schemas, source files, credentials, or customer records are included.
+## Why the server verifies the payment
 
-## What this demonstrates
-
-The important engineering boundary is provisional client checkout versus server-verified booking state. Notifications should follow the confirmed state rather than turn a client redirect into payment evidence. This case study records contribution scope; it does not invent idempotency guarantees, failure-recovery results, or measured business outcomes.
+After checkout, Razorpay sends the customer's browser back to the site. That redirect can be faked, so the app does not trust it. The server checks the payment with Razorpay first. If the payment is good, the booking is marked confirmed and the Twilio message goes out. If it is not, the booking stays unpaid and no message is sent.
